@@ -1,0 +1,2 @@
+SELECT Endpoint__c, CreatedDate, Error_Message__c, Execution_Date__c, Id, IsDeleted, Payload_In__c, Payload_Out__c, Status__c
+  FROM Integration_Log__c ORDER BY CreatedDate

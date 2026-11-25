@@ -1,0 +1,20 @@
+[
+  {
+    "CreatedById": "005g800000BxjVpAAJ",
+    "CreatedDate": "2026-11-24T17:25:46.000+0000",
+    "Endpoint__c": "https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/data/v68.0/query/?q=SELECT+Id%2C+Name%2C+ExternalId__c+FROM+Order+WHERE+ExternalId__c+%3D+%27123456789%27+LIMIT+1",
+    "Error_Message__c": null,
+    "Execution_Date__c": "2026-11-24T17:25:45.000+0000",
+    "Id": "a01g800001HaUGfAAN",
+    "IsDeleted": false,
+    "LastActivityDate": null,
+    "LastModifiedById": "005g800000BxjVpAAJ",
+    "LastModifiedDate": "2026-11-24T17:25:46.000+0000",
+    "Name": "a01g800001HaUGf",
+    "OwnerId": "005g800000BxjVpAAJ",
+    "Payload_In__c": null,
+    "Payload_Out__c": "{\"totalSize\":1,\"done\":true,\"records\":[{\"attributes\":{\"type\":\"Order\",\"url\":\"/services/data/v68.0/sobjects/Order/801g800001HXPQLAA5\"},\"Id\":\"801g800001HXPQLAA5\",\"Name\":\"order externa do Nathan\",\"ExternalId__c\":\"123456789\"}]}",
+    "Status__c": "200 - OK",
+    "SystemModstamp": "2026-11-24T17:25:46.000+0000"
+  }
+]

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Conditional_Field_Product_Validation</fullName>
+    <active>true</active>
+    <errorConditionFormula>ISNULL( Product_Hierarchy__c )</errorConditionFormula>
+    <errorDisplayField>Product__c</errorDisplayField>
+    <errorMessage>É obrigatório o preenchimento do produto caso a Hierarquia não esteja preenchida.</errorMessage>
+</ValidationRule>
