@@ -64,8 +64,8 @@ global with sharing class OrderExternalAPI {
         request.setEndpoint('https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/oauth2/token');
         request.setMethod('POST');
         request.setHeader('Content-Type', 'application/x-www-form-urlencoded');
-        String clientId = '3MVG94bpcMC_ekBjP7R90v8cj6OnL1N.8FHvJ_mCYOkJ8AigDHvSqpENtgvOp.MIndjX._H0gUjm.JGljb3gL';
-        String clientSecret = 'A80BB6DF5FC6EA7E13AE8812F5E5C4774F4F212F57F6E4F8051F7CE8E7B5108D';
+        String clientId = '';
+        String clientSecret = '';
         String body = 'grant_type=client_credentials' + 
                       '&client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') + 
                       '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8');
