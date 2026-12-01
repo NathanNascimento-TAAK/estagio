@@ -17,13 +17,11 @@ global with sharing class OrderExternalAPI {
             'SELECT Id, Name, ExternalId__c FROM Order WHERE ExternalId__c = ' + externalId +
             ' LIMIT 1';
         String endpoint = 'https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/data/v68.0/query/?q=' +
-            EncodingUtil.urlEncode(query + '1', 'UTF-8');
+            EncodingUtil.urlEncode(query, 'UTF-8');
 
         request.setEndpoint(endpoint);
         iLog.Endpoint__c = endpoint;
         request.setMethod('GET');
-        request.setHeader('Authorization', 'Bearer ' + getAccessToken());
-
         HttpResponse response = http.send(request);
 
         if (response.getStatusCode() == 200) {
@@ -57,47 +55,35 @@ global with sharing class OrderExternalAPI {
         }
     }
 
-
-    public static String getAccessToken() {
-        Http http = new Http();
-        HttpRequest request = new HttpRequest();
-        request.setEndpoint('https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/oauth2/token');
-        request.setMethod('POST');
-        request.setHeader('Content-Type', 'application/x-www-form-urlencoded');
-        String clientId = '';
-        String clientSecret = '';
-        String body = 'grant_type=client_credentials' + 
-                      '&client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') + 
-                      '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8');
-        request.setBody(body);
-        HttpResponse response = http.send(request);
-        if (response.getStatusCode() == 200) {
-            Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-            return (String) responseMap.get('access_token');
-        } else {
-            throw new CalloutException('Failed to retrieve access token: ' + response.getStatus() + ' - ' + response.getBody());
-        }
-    }
-
     @HttpPost
     global static String sendOrder(String orderId) {
         Order order = [SELECT Id, Name, AccountId, Account_Address__c, Payment_Term__c, EffectiveDate, Delivery_Date__c, Pricebook2Id, Status FROM Order WHERE Id = :orderId LIMIT 1];
         if (order == null) {
             throw new CalloutException('Order not found: ' + orderId);
         }
+        List<OrderItem> listOrdItem = [SELECT ExternalId__c, Quantity, UnitPrice FROM OrderItem WHERE OrderId = :order.Id];
+        List<Map<String, Object>> ordItemsJson = new List<Map<String, Object>>();
+        for(OrderItem item : listOrdItem) {
+            ordItemsJson.add(new Map<String, Object>{
+                'OrderItem' => new Map<String, Object> {
+                    'ExternalId__c' => item.ExternalId__c,
+                    'Quantity' => item.Quantity,
+                    'UnitPrice' => item.UnitPrice
+            }
+        });
+        }
         Datetime dataHoje = Datetime.now();
         Integration_Log__c iLog = new Integration_Log__c();
         iLog.Execution_Date__c = dataHoje;
         Http http = new Http();
         HttpRequest request = new HttpRequest();
-        String endpoint = 'https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/apexrest/totvs';
+        String endpoint = 'callout:Eduardo_Eu/services/apexrest/totvs';
         iLog.Endpoint__c = endpoint;
         request.setMethod('POST');
         request.setEndpoint(endpoint);
         request.setHeader('Content-Type', 'application/json');
-        request.setHeader('Authorization', 'Bearer ' + getAccessToken());
         request.setBody(JSON.serialize(new Map<String, Object>{
-            'Name' => 'order externa do Nathan v1.2',
+            'Name' => 'order externa do Nathan v6.1',
             'Account' => new Map<String, Object>{
                 'ExternalId__c' => 1
             },
@@ -115,8 +101,10 @@ global with sharing class OrderExternalAPI {
             'Pricebook2' => new Map<String, Object>{
                 'ExternalId__c' => 1
             },
-            'ExternalId__c' => 121010121,
-            'Shipping_Type__c' => 'FOB'
+            'ExternalId__c' => 332332333,
+            'Shipping_Type__c' => 'FOB',
+            'Delivery_Date__c' => order.Delivery_Date__c,
+            'OrderItems' => JSON.serialize(ordItemsJson)
         }));
         iLog.Payload_In__c = (String) request.getMethod() + '\n' + 'Content-Type: ' + (String) request.getHeader('Content-Type') + '\n' + (String) request.getBody();
         HttpResponse response = http.send(request);

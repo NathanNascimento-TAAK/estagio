@@ -1,0 +1,2 @@
+SELECT ExternalId__c, OrderId, Quantity, UnitPrice
+  FROM OrderItem
