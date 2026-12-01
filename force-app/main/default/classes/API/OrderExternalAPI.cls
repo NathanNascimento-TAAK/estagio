@@ -16,7 +16,7 @@ global with sharing class OrderExternalAPI {
         String query =
             'SELECT Id, Name, ExternalId__c FROM Order WHERE ExternalId__c = ' + externalId +
             ' LIMIT 1';
-        String endpoint = 'https://orgfarm-028e8f3cef-dev-ed.develop.my.salesforce.com/services/data/v68.0/query/?q=' +
+        String endpoint = 'callout:Eduardo_Eu/services/data/v68.0/query/?q=' +
             EncodingUtil.urlEncode(query, 'UTF-8');
 
         request.setEndpoint(endpoint);
