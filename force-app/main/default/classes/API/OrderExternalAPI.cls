@@ -57,20 +57,27 @@ global with sharing class OrderExternalAPI {
 
     @HttpPost
     global static String sendOrder(String orderId) {
-        Order order = [SELECT Id, Name, AccountId, Account_Address__c, Payment_Term__c, EffectiveDate, Delivery_Date__c, Pricebook2Id, Status FROM Order WHERE Id = :orderId LIMIT 1];
+        Order order = [SELECT Id, Name, AccountId, Distribution_Center__c, Account_Address__c, Payment_Term__c, EffectiveDate, Delivery_Date__c, Pricebook2Id, ExternalId__c, Status FROM Order WHERE Id = :orderId LIMIT 1];
+        
+        String accExtId = [SELECT ExternalId__c FROM Account WHERE Id = :order.AccountId LIMIT 1].ExternalId__c;
+        String accAddressExtId = [SELECT ExternalId__c FROM Account_Address__c WHERE Id = :order.Account_Address__c LIMIT 1].ExternalId__c;
+        String pricebookExtId = [SELECT ExternalId__c FROM Pricebook2 WHERE Id = :order.Pricebook2Id LIMIT 1].ExternalId__c;
+        String dcExtId = [SELECT ExternalId__c FROM Distribution_Center__c WHERE Id = :order.Distribution_Center__c LIMIT 1].ExternalId__c;
+        String ptExtId = [SELECT ExternalId__c FROM Payment_Term__c WHERE Id = :order.Payment_Term__c LIMIT 1].ExternalId__c;
+        
         if (order == null) {
             throw new CalloutException('Order not found: ' + orderId);
         }
-        List<OrderItem> listOrdItem = [SELECT ExternalId__c, Quantity, UnitPrice FROM OrderItem WHERE OrderId = :order.Id];
+        List<OrderItem> listOrdItem = [SELECT Product2Id, ExternalId__c, Quantity, UnitPrice FROM OrderItem WHERE OrderId = :order.Id];
         List<Map<String, Object>> ordItemsJson = new List<Map<String, Object>>();
         for(OrderItem item : listOrdItem) {
+            String productExtId = [SELECT ExternalId__c FROM Product2 WHERE Id = :item.Product2Id LIMIT 1][0].ExternalId__c;
             ordItemsJson.add(new Map<String, Object>{
-                'OrderItem' => new Map<String, Object> {
-                    'ExternalId__c' => item.ExternalId__c,
-                    'Quantity' => item.Quantity,
-                    'UnitPrice' => item.UnitPrice
-            }
-        });
+                'ExternalId__c' => item.ExternalId__c,
+                'Quantity' => item.Quantity,
+                'UnitPrice' => item.UnitPrice,
+                'productExternalId' => productExtId
+            });
         }
         Datetime dataHoje = Datetime.now();
         Integration_Log__c iLog = new Integration_Log__c();
@@ -82,30 +89,67 @@ global with sharing class OrderExternalAPI {
         request.setMethod('POST');
         request.setEndpoint(endpoint);
         request.setHeader('Content-Type', 'application/json');
-        request.setBody(JSON.serialize(new Map<String, Object>{
-            'Name' => 'order externa do Nathan v6.1',
+        Map<String, Object> payload = new Map<String, Object>{
+            'Shipping_Type__c' => 'FOB',
+            'ExternalId__c' => '1111111',
+            'Pricebook2' => new Map<String, Object>{
+                'ExternalId__c' => pricebookExtId
+            },
+            'EffectiveDate' => Date.newInstance(2026, 11, 26),
+            'Payment_Condition__r' => new Map<String, Object>{
+                'ExternalId__c' => ptExtId
+            },
+            'Account_Address__r' => new Map<String, Object>{
+                'ExternalId__c' => accAddressExtId
+            },
+            'Customer__r' => new Map<String, Object>{
+                'ExternalId__c' => accExtId
+            },
+            'Status' => 'Draft',
+            'ERP__c' => 'ERP-76',
+            'DeliveryDate' => Date.newInstance(2026, 11, 26),
+            'ContractId' => new Map<String, Object>{
+                'ExternalId__c' => '1'
+            },
+            'DistributionCenterId' => new Map<String, Object>{
+                'ExternalId__c' => dcExtId
+            },
             'Account' => new Map<String, Object>{
-                'ExternalId__c' => 1
+                'ExternalId__c' => accExtId
+            },
+            'OrderItems' => JSON.serialize(ordItemsJson),
+            'Name' => 'pedido nathan v413'
+        };
+        String jsonPayload = JSON.serialize(payload);
+        System.debug(jsonPayload);
+        request.setBody(jsonPayload);
+            /*JSON.serialize(new Map<String, Object>{
+            'Name' => 'order externa do Nathan v7',
+            'Account' => new Map<String, Object>{
+                'ExternalId__c' => accExtId
             },
             'Status' => order.Status,
             'Customer__r' => new Map<String, Object>{
-                'ExternalId__c' => 1
+                'ExternalId__c' => accExtId
             },
             'Account_Address__r' => new Map<String, Object>{
-                'ExternalId__c' => 1
+                'ExternalId__c' => accAddressExtId
             },
             'Payment_Condition__r' => new Map<String, Object>{
-                'ExternalId__c' => 1
+                'ExternalId__c' => ptExtId
             },
             'EffectiveDate' => order.EffectiveDate,
             'Pricebook2' => new Map<String, Object>{
-                'ExternalId__c' => 1
+                'ExternalId__c' => pricebookExtId
             },
-            'ExternalId__c' => 332332333,
+            'ExternalId__c' => 332333333,
             'Shipping_Type__c' => 'FOB',
             'Delivery_Date__c' => order.Delivery_Date__c,
+            'ERP_Code' => 'NATHAN01',
             'OrderItems' => JSON.serialize(ordItemsJson)
-        }));
+        }));*/
+        
+        
         iLog.Payload_In__c = (String) request.getMethod() + '\n' + 'Content-Type: ' + (String) request.getHeader('Content-Type') + '\n' + (String) request.getBody();
         HttpResponse response = http.send(request);
         if (response.getStatusCode() == 200 || response.getStatusCode() == 201) {
