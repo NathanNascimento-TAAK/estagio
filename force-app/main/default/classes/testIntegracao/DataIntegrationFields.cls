@@ -99,7 +99,7 @@ global with sharing class DataIntegrationFields {
 
 		global OrderItem deserialize() {
 			return new OrderItem(
-				ExternalId__c = this.externalId,
+				ExternalId__c = this.externalId + ' - ' + this.orderExternalId,
 				Quantity = this.quantity,
 				UnitPrice = this.unitPrice,
 				OrderId = this.orderId,
@@ -287,7 +287,7 @@ global with sharing class DataIntegrationFields {
 			this.quantity = item.Quantity;
 			this.unitPrice = item.UnitPrice;
 			this.orderExternalId = item.Order.ExternalId__c;
-			this.productExternalId = item.Product2.ExternalId;
+			this.productExternalId = item.Product2.ExternalId__c;
 		}
 	}
 }

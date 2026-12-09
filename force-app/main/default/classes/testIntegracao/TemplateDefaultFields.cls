@@ -32,7 +32,7 @@ public with sharing class TemplateDefaultFields {
 		public Map<String, Object> getFieldDefaults(Decimal countSObjectCreated) {
 			return new Map<String, Object>{
 				'Name' => 'TA35',
-				'ExternalId' => 'Product2' + countSObjectCreated,
+				'ExternalId__c' => 'Product2' + countSObjectCreated,
 				'IsActive' => true
 			};
 		}

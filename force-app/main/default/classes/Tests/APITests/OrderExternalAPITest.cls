@@ -326,7 +326,8 @@ private class OrderExternalAPITest {
         Test.startTest();
 
         String result = OrderExternalAPI.sendOrder(
-            ord.Id
+            ord.Id,
+            '12345'
         );
 
         Test.stopTest();

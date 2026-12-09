@@ -56,8 +56,8 @@ global with sharing class OrderExternalAPI {
     }
 
     @HttpPost
-    global static String sendOrder(String orderId) {
-        Order order = [SELECT Id, Name, AccountId, Distribution_Center__c, Account_Address__c, Payment_Term__c, EffectiveDate, Delivery_Date__c, Pricebook2Id, ExternalId__c, Status FROM Order WHERE Id = :orderId LIMIT 1];
+    global static String sendOrder(String orderId, String extId) {
+        Order order = [SELECT Name, AccountId, Distribution_Center__c, Account_Address__c, Payment_Term__c, EffectiveDate, Delivery_Date__c, Pricebook2Id, ExternalId__c, Status FROM Order WHERE Id = :orderId LIMIT 1];
         
         String accExtId = [SELECT ExternalId__c FROM Account WHERE Id = :order.AccountId LIMIT 1].ExternalId__c;
         String accAddressExtId = [SELECT ExternalId__c FROM Account_Address__c WHERE Id = :order.Account_Address__c LIMIT 1].ExternalId__c;
@@ -73,7 +73,7 @@ global with sharing class OrderExternalAPI {
         for(OrderItem item : listOrdItem) {
             String productExtId = [SELECT ExternalId__c FROM Product2 WHERE Id = :item.Product2Id LIMIT 1][0].ExternalId__c;
             ordItemsJson.add(new Map<String, Object>{
-                'ExternalId__c' => item.ExternalId__c,
+                'ExternalId__c' => generateExternalId(),
                 'Quantity' => item.Quantity,
                 'UnitPrice' => item.UnitPrice,
                 'productExternalId' => productExtId
@@ -91,7 +91,7 @@ global with sharing class OrderExternalAPI {
         request.setHeader('Content-Type', 'application/json');
         Map<String, Object> payload = new Map<String, Object>{
             'Shipping_Type__c' => 'FOB',
-            'ExternalId__c' => '1111111',
+            'ExternalId__c' => extId,
             'Pricebook2' => new Map<String, Object>{
                 'ExternalId__c' => pricebookExtId
             },
@@ -106,7 +106,7 @@ global with sharing class OrderExternalAPI {
                 'ExternalId__c' => accExtId
             },
             'Status' => 'Draft',
-            'ERP__c' => 'ERP-76',
+            'ERP__c' => 'ERP-88',
             'DeliveryDate' => Date.newInstance(2026, 11, 26),
             'ContractId' => new Map<String, Object>{
                 'ExternalId__c' => '1'
@@ -164,5 +164,8 @@ global with sharing class OrderExternalAPI {
             insert iLog;
             return 'Failed to send order: ' + response.getStatus() + ' - ' + response.getBody();
         }
+    }
+    private static String generateExternalId() {
+        return String.valueOf(Math.abs(Crypto.getRandomInteger())) + '-' + String.valueOf(Math.abs(Crypto.getRandomInteger()));
     }
 }

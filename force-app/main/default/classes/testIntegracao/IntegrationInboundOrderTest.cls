@@ -53,7 +53,7 @@ public with sharing class IntegrationInboundOrderTest {
 		insert hierarchy;
 		Product2 product = new Product2(
 			Name = 'Integration Product',
-			ExternalId = 'PRODUCT-IN-1',
+			ExternalId__c = 'PRODUCT-IN-1',
 			Product_Hierarchy__c = hierarchy.Id,
 			IsActive = true
 		);

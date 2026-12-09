@@ -248,7 +248,7 @@ global with sharing class IntegrationInboundOrder {
 					'Product ExternalId is not unique: ' + product.ExternalId__c
 				);
 			}
-			productsByExternalId.put(product.ExternalId, product);
+			productsByExternalId.put(product.ExternalId__c, product);
 		}
 
 		Set<Id> productIds = new Set<Id>();
