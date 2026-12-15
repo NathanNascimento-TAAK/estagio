@@ -80,12 +80,16 @@ public with sharing class OrderItemTriggerHandler extends TriggerHandler {
             }
             ord.Price_without_Margin__c = (product.Production_Cost__c + ord.Shipping_Cost__c) * (1 + ord.Tax_Percentage__c / 100);
             ord.UnitPrice = (product.Production_Cost__c + ord.Shipping_Cost__c) * (1 + ord.Tax_Percentage__c / 100) * (1 + ord.Margin_Percentage__c / 100);
-            ord.Final_Price__c = ord.UnitPrice * ord.Quantity;
             if(ord.Final_Price__c == 0) {
                 ord.addError('O preço final do item do pedido não pode ser zero. Contate o time de Pricing.');
                 continue;
             }
-            ord.Discount__c = (ord.Final_Price__c - ord.UnitPrice) / ord.Final_Price__c;
+            Decimal totalValue = ord.UnitPrice * ord.Quantity;
+            ord.Discount__c = (ord.Final_Price__c - ord.UnitPrice) / totalValue;
+            if(ord.Discount__c != null && ord.Discount__c > 0) {
+                ord.UnitPrice = ord.UnitPrice * (1 - ord.Discount__c / 100);
+            }
+            ord.Final_Price__c = ord.UnitPrice * ord.Quantity;
         }
     }
 
@@ -100,11 +104,15 @@ public with sharing class OrderItemTriggerHandler extends TriggerHandler {
             if(product != null && product.Production_Cost__c != null) {
                 ord.Price_without_Margin__c = (product.Production_Cost__c + ord.Shipping_Cost__c) * (1 + ord.Tax_Percentage__c / 100);
                 ord.UnitPrice = (product.Production_Cost__c + ord.Shipping_Cost__c) * (1 + ord.Tax_Percentage__c / 100) * (1 + ord.Margin_Percentage__c / 100);
+                Decimal totalValue = ord.UnitPrice * ord.Quantity;
+                if(ord.Discount__c != null || ord.Discount__c > 0) {
+                    ord.UnitPrice = ord.UnitPrice * (1 - ord.Discount__c / 100);
+                }
                 ord.Final_Price__c = ord.UnitPrice * ord.Quantity;
                 if(ord.Final_Price__c == 0) {
                     ord.addError('O preço final do item do pedido não pode ser zero. Contate o time de Pricing.');
                 }
-                ord.Discount__c = (ord.Final_Price__c - ord.UnitPrice) / ord.Final_Price__c;
+                //ord.Discount__c = (ord.Final_Price__c - ord.UnitPrice) / ord.Final_Price__c;
             }
         }
     }

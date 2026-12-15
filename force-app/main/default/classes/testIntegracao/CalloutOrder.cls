@@ -3,46 +3,41 @@ public with sharing class CalloutOrder {
 		'callout:Eduardo_Eu/services/apexrest/totvs';
 	private static final Integer TIMEOUT_MILLISECONDS = 120000;
 
-	public static DataIntegrationFields.CalloutResponse executeCalloutOrder(
-		List<String> orderIdList) {
-		if (orderIdList == null || orderIdList.isEmpty()) {
-			return new DataIntegrationFields.CalloutResponse(
-				'Lista de Order Id vazia.'
-			);
-		}
+	public static DataIntegrationFields.CalloutResponse executeCalloutOrder(List<String> orderIdList) {
+		if (orderIdList.isEmpty()) return new DataIntegrationFields.CalloutResponse('Lista de Order Id vazia.');
 
+		List<Order> sendOrderList = new List<Order>();
+		DataIntegrationFields.CalloutResponse calloutResponse;
 		String payload = '';
 		String responseBody = '';
-		List<Order> orders = new List<Order>();
-		DataIntegrationFields.CalloutResponse calloutResponse;
 		List<String> externalIdList = new List<String>();
 		Integer statusCode = 500;
 		String errorMessage = '';
 
 		try {
-			orders = getOrders(orderIdList);
-			if (orders.isEmpty()) {
+			sendOrderList = getOrders(orderIdList);
+			if (sendOrderList.isEmpty()) {
 				throw new CalloutException(
 					'Nenhum Order encontrado para os Ids informados.'
 				);
 			}
 
 			List<DataIntegrationFields.OrderParameters> orderPayload =
-				fillOrderRequestList(orders);
+				fillOrderRequestList(sendOrderList);
 			payload = JSON.serialize(
 				new DataIntegrationFields.RequestList(orderPayload)
 			);
-			for (Order orderRecord : orders) {
+			for (Order orderRecord : sendOrderList) {
 				externalIdList.add(orderRecord.ExternalId__c);
 			}
 
-			Map<String, String> headers = new Map<String, String>{
+			Map<String, String> headersMap = new Map<String, String>{
 				'Content-Type' => 'application/json'
 			};
 			HttpResponse response = IntegrationUtils.executeCallout(
 				ENDPOINT,
 				payload,
-				headers,
+				headersMap,
 				'POST',
 				TIMEOUT_MILLISECONDS
 			);
@@ -90,9 +85,7 @@ public with sharing class CalloutOrder {
 		];
 	}
 
-	public static List<DataIntegrationFields.OrderParameters> fillOrderRequestList(
-		List<Order> orderList
-	) {
+	public static List<DataIntegrationFields.OrderParameters> fillOrderRequestList(List<Order> orderList) {
 		List<DataIntegrationFields.OrderParameters> orderRequestList =
 			new List<DataIntegrationFields.OrderParameters>();
 		for (Order orderRecord : orderList) {
@@ -103,9 +96,7 @@ public with sharing class CalloutOrder {
 		return orderRequestList;
 	}
 
-	public static DataIntegrationFields.CalloutResponse fillCalloutResponse(
-		HttpResponse response
-	) {
+	public static DataIntegrationFields.CalloutResponse fillCalloutResponse(HttpResponse response) {
 		if (response.getStatusCode() < 200 || response.getStatusCode() >= 300) {
 			return new DataIntegrationFields.CalloutResponse(
 				'Request failed: ' +
@@ -118,24 +109,17 @@ public with sharing class CalloutOrder {
 		}
 
 		try {
-			List<DataIntegrationFields.ResponseParametersWrapper> responses =
-				(List<DataIntegrationFields.ResponseParametersWrapper>) JSON.deserialize(
+			List<DataIntegrationFields.ResponseParametersWrapper> responses = (List<DataIntegrationFields.ResponseParametersWrapper>) JSON.deserialize(
 					response.getBody(),
 					List<DataIntegrationFields.ResponseParametersWrapper>.class
 				);
 			Boolean hasError = false;
-			for (
-				DataIntegrationFields.ResponseParametersWrapper orderResponse :
-				responses
-			) {
+			for (DataIntegrationFields.ResponseParametersWrapper orderResponse : responses) {
 				if (orderResponse.hasError == true) {
 					hasError = true;
 				}
 				if (orderResponse.items != null) {
-					for (
-						DataIntegrationFields.ResponseParametersWrapper itemResponse :
-						orderResponse.items
-					) {
+					for (DataIntegrationFields.ResponseParametersWrapper itemResponse : orderResponse.items) {
 						if (itemResponse.hasError == true) {
 							hasError = true;
 						}
@@ -153,9 +137,7 @@ public with sharing class CalloutOrder {
 		}
 	}
 
-	public static String handlerError(
-		DataIntegrationFields.CalloutResponse calloutResponse
-	) {
+	public static String handlerError(DataIntegrationFields.CalloutResponse calloutResponse) {
 		if (calloutResponse == null || !calloutResponse.hasError) {
 			return '';
 		}
@@ -164,10 +146,7 @@ public with sharing class CalloutOrder {
 		}
 
 		List<String> errors = new List<String>();
-		for (
-			DataIntegrationFields.ResponseParametersWrapper orderResponse :
-			calloutResponse.parsedResponses
-		) {
+		for (DataIntegrationFields.ResponseParametersWrapper orderResponse : calloutResponse.parsedResponses) {
 			if (orderResponse.hasError == true) {
 				errors.add(
 					formatError(orderResponse.externalId, orderResponse.errorMessage)
@@ -176,10 +155,7 @@ public with sharing class CalloutOrder {
 			if (orderResponse.items == null) {
 				continue;
 			}
-			for (
-				DataIntegrationFields.ResponseParametersWrapper itemResponse :
-				orderResponse.items
-			) {
+			for (DataIntegrationFields.ResponseParametersWrapper itemResponse : orderResponse.items) {
 				if (itemResponse.hasError == true) {
 					errors.add(
 						formatError(

@@ -25,17 +25,13 @@ global with sharing class IntegrationInboundOrder {
 				);
 			}
 
-			for (
-				DataIntegrationFields.OrderINData orderData :
-				requestData.orderRequestList
-			) {
+			for (DataIntegrationFields.OrderINData orderData : requestData.orderRequestList) {
 				if (!String.isBlank(orderData.externalId)) {
 					externalIds.add(orderData.externalId);
 				}
 			}
 
-			List<DataIntegrationFields.ResponseParent> orderResponses =
-				processOrders(requestData.orderRequestList);
+			List<DataIntegrationFields.ResponseParent> orderResponses = processOrders(requestData.orderRequestList);
 			Boolean hasErrors = hasErrors(orderResponses);
 			statusCode = hasErrors ? 400 : 200;
 			responseBody = JSON.serialize(orderResponses);
@@ -68,9 +64,7 @@ global with sharing class IntegrationInboundOrder {
 	}
 
 	@TestVisible
-	private static List<DataIntegrationFields.ResponseParent> processOrders(
-		List<DataIntegrationFields.OrderINData> orderRequestList
-	) {
+	private static List<DataIntegrationFields.ResponseParent> processOrders(List<DataIntegrationFields.OrderINData> orderRequestList) {
 		if (orderRequestList == null || orderRequestList.isEmpty()) {
 			throw new IntegrationRequestException(
 				'At least one Order is required.'
@@ -79,12 +73,9 @@ global with sharing class IntegrationInboundOrder {
 
 		List<Order> ordersToUpsert = new List<Order>();
 		List<String> orderExternalIds = new List<String>();
-		List<DataIntegrationFields.ResponseParent> orderResponses =
-			new List<DataIntegrationFields.ResponseParent>();
-		Map<String, String> orderExternalIdToOrderItem =
-			new Map<String, String>();
-		Map<String, List<DataIntegrationFields.Response>> itemResponses =
-			new Map<String, List<DataIntegrationFields.Response>>();
+		List<DataIntegrationFields.ResponseParent> orderResponses = new List<DataIntegrationFields.ResponseParent>();
+		Map<String, String> orderExternalIdToOrderItem = new Map<String, String>();
+		Map<String, List<DataIntegrationFields.Response>> itemResponses = new Map<String, List<DataIntegrationFields.Response>>();
 
 		List<DataIntegrationFields.OrderItemINData> itemData =
 			fillOrderItemListToUpsert(
@@ -114,10 +105,7 @@ global with sharing class IntegrationInboundOrder {
 		}
 
 		Set<String> successfulOrderExternalIds = new Set<String>();
-		for (
-			DataIntegrationFields.ResponseParent orderResponse :
-			orderResponses
-		) {
+		for (DataIntegrationFields.ResponseParent orderResponse : orderResponses) {
 			if (
 				orderResponse.hasError != true &&
 				!String.isBlank(orderResponse.externalId)
@@ -149,16 +137,12 @@ global with sharing class IntegrationInboundOrder {
 		List<DataIntegrationFields.OrderINData> orderRequestList,
 		Map<String, String> orderExternalIdToOrderItemMap
 	) {
-		List<DataIntegrationFields.OrderItemINData> itemData =
-			new List<DataIntegrationFields.OrderItemINData>();
+		List<DataIntegrationFields.OrderItemINData> itemData = new List<DataIntegrationFields.OrderItemINData>();
 		for (DataIntegrationFields.OrderINData orderData : orderRequestList) {
 			if (orderData.orderItemList == null) {
 				continue;
 			}
-			for (
-				DataIntegrationFields.OrderItemINData itemDataRecord :
-				orderData.orderItemList
-			) {
+			for (DataIntegrationFields.OrderItemINData itemDataRecord : orderData.orderItemList) {
 				itemDataRecord.orderExternalId = orderData.externalId;
 				orderExternalIdToOrderItemMap.put(
 					itemDataRecord.externalId,
@@ -260,8 +244,7 @@ global with sharing class IntegrationInboundOrder {
 			productIds.add(product.Id);
 		}
 
-		Map<String, PricebookEntry> entriesByLookup =
-			new Map<String, PricebookEntry>();
+		Map<String, PricebookEntry> entriesByLookup = new Map<String, PricebookEntry>();
 		if (!productIds.isEmpty() && !pricebookIds.isEmpty()) {
 			for (PricebookEntry entry : [
 				SELECT Id, Product2Id, Pricebook2Id

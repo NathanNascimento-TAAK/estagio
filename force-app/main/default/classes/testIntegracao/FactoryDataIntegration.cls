@@ -20,7 +20,6 @@ public with sharing class FactoryDataIntegration {
 		}
 	}
 
-	// Object validation of required fields, adding error response and objects for upsert
 	@TestVisible
 	private static void validateObject(
 		String fieldId, String fieldKey, SObject data, List<SObject> listToUpsert,

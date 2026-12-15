@@ -3,7 +3,6 @@ public with sharing class IntegrationUtils {
 		return ((value == null || value == '' || value == 'null') ? true : false);
 	}
 
-	// Records upsert validation, adding results to the response list
 	public static void upsertRecords(
 		List<Database.UpsertResult> upsertResultList, List<DataIntegrationFields.ResponseParent> responseList,
 		List<SObject> sobjectListToUpsert, Schema.SObjectField field
@@ -32,7 +31,6 @@ public with sharing class IntegrationUtils {
 		}
 	}
 
-	// Child records upsert validation, adding results to the response list
 	public static void upsertChildRecords(
 		List<Database.UpsertResult> upsertResults, Map<String, List<DataIntegrationFields.Response>> responseMap,
 		List<SObject> sobjectListToUpsert, Map<String, String> parentExternalIdToChild, Schema.SObjectField field
@@ -58,9 +56,7 @@ public with sharing class IntegrationUtils {
 			}
 
 			String responseKey = parentExternalIdToChild.get((String)objectResult.get(field));
-			// Associating child object's response with object response
-			if (!responseMap.containsKey(responseKey))
-				responseMap.put(responseKey, new List<DataIntegrationFields.Response>());
+			if (!responseMap.containsKey(responseKey)) responseMap.put(responseKey, new List<DataIntegrationFields.Response>());
 			responseMap.get(responseKey).add(responseData);
 		}
 	}
