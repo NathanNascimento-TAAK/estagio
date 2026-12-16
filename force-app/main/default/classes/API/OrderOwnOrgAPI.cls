@@ -77,7 +77,7 @@ global with sharing class OrderOwnOrgAPI {
 
 	private static SObject getOrder(String orderId) {
 		String query =
-			'SELECT Id, ExternalId__c, Status, EffectiveDate, Delivery_Date__c, ' +
+			'SELECT Id, ExternalId__c, Status, EffectiveDate, Delivery_Date__c, ERP__c, Shipping_Type__c' +
 			'Account.ExternalId__c, Account_Address__r.ExternalId__c, ' +
 			'Payment_Term__r.ExternalId__c, Distribution_Center__r.ExternalId__c, ' +
 			'Pricebook2.ExternalId__c, ' +

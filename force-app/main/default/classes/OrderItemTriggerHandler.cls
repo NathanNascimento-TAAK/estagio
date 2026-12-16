@@ -85,7 +85,7 @@ public with sharing class OrderItemTriggerHandler extends TriggerHandler {
                 continue;
             }
             Decimal totalValue = ord.UnitPrice * ord.Quantity;
-            ord.Discount__c = (ord.Final_Price__c - ord.UnitPrice) / totalValue;
+            ord.Discount__c = (totalValue - ord.UnitPrice) / totalValue;
             if(ord.Discount__c != null && ord.Discount__c > 0) {
                 ord.UnitPrice = ord.UnitPrice * (1 - ord.Discount__c / 100);
             }

@@ -170,6 +170,43 @@ public with sharing class CalloutOrderTest {
 	}
 
 	@IsTest
+	static void returnsSuccessfulIntegrationStatusResponse() {
+		HttpResponse response = new HttpResponse();
+		response.setStatusCode(201);
+		response.setBody(
+			'{"SalesforceId":"750c2424-e0dd-457b-bb9e-06b16c35b8d7",' +
+			'"StatusCode":200,"Status":"Sucesso","ErrorMessage":""}'
+		);
+
+		DataIntegrationFields.CalloutResponse result =
+			CalloutOrder.fillCalloutResponse(response);
+
+		System.assertEquals(false, result.hasError);
+		System.assertEquals(
+			'750c2424-e0dd-457b-bb9e-06b16c35b8d7',
+			result.salesforceId
+		);
+		System.assertEquals(200, result.statusCode);
+		System.assertEquals('Sucesso', result.status);
+		System.assertEquals('', result.errorMessage);
+	}
+
+	@IsTest
+	static void rejectsUnexpectedObjectResponse() {
+		HttpResponse response = new HttpResponse();
+		response.setStatusCode(201);
+		response.setBody('{"success":true}');
+
+		DataIntegrationFields.CalloutResponse result =
+			CalloutOrder.fillCalloutResponse(response);
+
+		System.assertEquals(true, result.hasError);
+		System.assert(
+			result.errorMessage.contains('expected integration status fields')
+		);
+	}
+
+	@IsTest
 	static void returnsFailureForHttpError() {
 		List<String> orderIds = new List<String>();
 		for (Order orderRecord : [SELECT Id FROM Order]) {

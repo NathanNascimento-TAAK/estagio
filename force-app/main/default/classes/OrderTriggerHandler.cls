@@ -10,10 +10,27 @@ public with sharing class OrderTriggerHandler extends TriggerHandler {
             else if(newOrder.AccountId != oldOrder.AccountId) {
                 newOrder.addError('Não é possivel alterar a conta do pedido após sua criação');
             }
-            else if(newOrder.Status == 'Activated' && oldOrder.Status != 'Activated') {
+            else if(newOrder.Status == 'Aprovado' && oldOrder.Status != 'Aprovado') {
                 sendOrderIds.add(newOrder.Id);
             }
         }
-        SendOrdersAPI.sendOrders(sendOrderIds);
+        if(!sendOrderIds.isEmpty()) {
+            DataIntegrationFields.CalloutResponse result = CalloutOrder.executeCalloutOrder(sendOrderIds);
+            if(result.hasError) {
+                for(Order newOrder : (List<Order>) Trigger.new) {
+                    if(sendOrderIds.contains(newOrder.Id)) {
+                        newOrder.Status = 'Erro_Na_Integracao';
+                        newOrder.addError('Erro ao enviar pedido para o ERP: ' + result.errorMessage);  
+                    }
+                }
+            }
+            else {
+                for(Order newOrder : (List<Order>) Trigger.new) {
+                    if(sendOrderIds.contains(newOrder.Id)) {
+                        newOrder.Status = 'Integrado';
+                    }
+                }
+            }
+        }
     }
 }

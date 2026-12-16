@@ -3,6 +3,13 @@ public with sharing class CalloutOrder {
 		'callout:Eduardo_Eu/services/apexrest/totvs';
 	private static final Integer TIMEOUT_MILLISECONDS = 120000;
 
+	private class IntegrationResponse {
+		public String SalesforceId;
+		public Integer StatusCode;
+		public String Status;
+		public String ErrorMessage;
+	}
+
 	public static DataIntegrationFields.CalloutResponse executeCalloutOrder(List<String> orderIdList) {
 		if (orderIdList.isEmpty()) return new DataIntegrationFields.CalloutResponse('Lista de Order Id vazia.');
 
@@ -22,11 +29,14 @@ public with sharing class CalloutOrder {
 				);
 			}
 
-			List<DataIntegrationFields.OrderParameters> orderPayload =
+			List<DataIntegrationFields.OrderParameters> orderParameters =
 				fillOrderRequestList(sendOrderList);
-			payload = JSON.serialize(
-				new DataIntegrationFields.RequestList(orderPayload)
-			);
+			List<Object> orderPayload = new List<Object>();
+			for(DataIntegrationFields.OrderParameters orderparameter : orderParameters) {
+				orderPayload.add(orderParameter.toMap());
+			}
+			payload = JSON.serialize(orderPayload);
+
 			for (Order orderRecord : sendOrderList) {
 				externalIdList.add(orderRecord.ExternalId__c);
 			}
@@ -69,7 +79,7 @@ public with sharing class CalloutOrder {
 
 	public static List<Order> getOrders(List<String> orderIdList) {
 		return [
-			SELECT Id, ExternalId__c, Status, EffectiveDate, Delivery_Date__c,
+			SELECT Id, ExternalId__c, Status, EffectiveDate, Delivery_Date__c, ERP__c, Name,
 				   Account.ExternalId__c,
 				   Account_Address__r.ExternalId__c,
 				   Payment_Term__r.ExternalId__c,
@@ -109,6 +119,53 @@ public with sharing class CalloutOrder {
 		}
 
 		try {
+			JSONParser parser = JSON.createParser(response.getBody());
+			JSONToken rootToken = parser.nextToken();
+			if (rootToken == JSONToken.START_OBJECT) {
+				Map<String, Object> responseBody =
+					(Map<String, Object>) JSON.deserializeUntyped(
+						response.getBody()
+					);
+				if (
+					!responseBody.containsKey('SalesforceId') ||
+					!responseBody.containsKey('StatusCode') ||
+					!responseBody.containsKey('Status') ||
+					!responseBody.containsKey('ErrorMessage')
+				) {
+					return new DataIntegrationFields.CalloutResponse(
+						'Invalid integration response: object does not contain the expected integration status fields.'
+					);
+				}
+
+				IntegrationResponse integrationResponse =
+					(IntegrationResponse) JSON.deserialize(
+						response.getBody(),
+						IntegrationResponse.class
+					);
+				DataIntegrationFields.CalloutResponse calloutResponse =
+					new DataIntegrationFields.CalloutResponse();
+				calloutResponse.salesforceId = integrationResponse.SalesforceId;
+				calloutResponse.statusCode = integrationResponse.StatusCode;
+				calloutResponse.status = integrationResponse.Status;
+				calloutResponse.errorMessage = integrationResponse.ErrorMessage;
+				calloutResponse.hasError =
+					!String.isBlank(integrationResponse.ErrorMessage) ||
+					(integrationResponse.StatusCode != null &&
+					(integrationResponse.StatusCode < 200 ||
+					integrationResponse.StatusCode >= 300));
+				if (
+					calloutResponse.hasError &&
+					String.isBlank(calloutResponse.errorMessage)
+				) {
+					calloutResponse.errorMessage =
+						'Integration returned status ' +
+						integrationResponse.StatusCode +
+						' - ' +
+						integrationResponse.Status;
+				}
+				return calloutResponse;
+			}
+
 			List<DataIntegrationFields.ResponseParametersWrapper> responses = (List<DataIntegrationFields.ResponseParametersWrapper>) JSON.deserialize(
 					response.getBody(),
 					List<DataIntegrationFields.ResponseParametersWrapper>.class
