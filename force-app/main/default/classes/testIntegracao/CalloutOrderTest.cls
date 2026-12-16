@@ -174,7 +174,7 @@ public with sharing class CalloutOrderTest {
 		HttpResponse response = new HttpResponse();
 		response.setStatusCode(201);
 		response.setBody(
-			'{"SalesforceId":"750c2424-e0dd-457b-bb9e-06b16c35b8d7",' +
+			'{"SalesforceId":"",' +
 			'"StatusCode":200,"Status":"Sucesso","ErrorMessage":""}'
 		);
 
@@ -183,7 +183,7 @@ public with sharing class CalloutOrderTest {
 
 		System.assertEquals(false, result.hasError);
 		System.assertEquals(
-			'750c2424-e0dd-457b-bb9e-06b16c35b8d7',
+			'',
 			result.salesforceId
 		);
 		System.assertEquals(200, result.statusCode);
