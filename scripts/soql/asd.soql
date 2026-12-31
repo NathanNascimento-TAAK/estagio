@@ -1,0 +1,4 @@
+SELECT Id, ExternalId__c
+FROM Order
+WHERE CreatedDate = TODAY
+AND ExternalId__c LIKE 'TAAK-ORDER-%'

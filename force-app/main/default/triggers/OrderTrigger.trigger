@@ -1,3 +1,3 @@
-trigger OrderTrigger on Order (before update) {
-    new OrderTriggerHandler().run();
+trigger OrderTrigger on Order (before update, after update) {
+    //new OrderTriggerHandler().run();
 }

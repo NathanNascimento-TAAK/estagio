@@ -1,11 +1,19 @@
-// Use .apex files to store anonymous Apex.
-// You can execute anonymous Apex in VS Code by selecting the
-//     apex text and running the command:
-//     SFDX: Execute Anonymous Apex with Currently Selected Text
-// You can also execute the entire file by running the command:
-//     SFDX: Execute Anonymous Apex with Editor Contents
+List<Goal__c> allGoals = new List<Goal__c>();
 
+for(Goal__c goal : [SELECT Id, Sales_Value__c FROM Goal__c]) {
+    goal.Sales_Value__c = 0;
+    allGoals.add(goal);
+}
 
-string tempvar = 'Enter_your_name_here';
-System.debug('Hello World!');
-System.debug('My name is ' + tempvar);
+update allGoals;
+
+List<Goal_Item__c> allGoalItems = new List<Goal_Item__c>();
+
+for(Goal_Item__c goalItem : [SELECT Id, Negotiated_Value__c, Percent_Reached__c, Realized_Value__c FROM Goal_Item__c]) {
+    goalItem.Percent_Reached__c = 0;
+    goalItem.Negotiated_Value__c = 0;
+    goalItem.Realized_Value__c = 0;
+    allGoalItems.add(goalItem);
+}
+
+update allGoalItems;
